@@ -1,0 +1,9 @@
+global using Microsoft.Extensions.Configuration;
+global using Microsoft.Extensions.DependencyInjection;
+global using Microsoft.Extensions.Logging;
+global using Nullref.Common.DependencyInjection;
+global using Nullref.Common.Logging;
+global using Nullref.Common.ModelBases;
+global using Nullref.NpiData.ApiClient;
+global using Nullref.CredentialVault.Domain.Types;
+global using Nullref.CredentialVault.Infrastructure;

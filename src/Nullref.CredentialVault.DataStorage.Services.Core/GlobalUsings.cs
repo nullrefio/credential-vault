@@ -1,0 +1,16 @@
+global using System.ComponentModel.DataAnnotations;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.Extensions.Logging;
+global using Nullref.Analyzers.CommandQueryGenerator;
+global using Nullref.Common.Caching;
+global using Nullref.Common.DependencyInjection;
+global using Nullref.Common.EFFunctional;
+global using Nullref.Common.Logging;
+global using Nullref.Common.ModelBases;
+global using Nullref.Common.ModelBases.Attributes;
+global using Nullref.Common.ModelBases.Models;
+global using Nullref.Common.TextToQuery;
+global using Nullref.CredentialVault.Domain.Types;
+global using Nullref.CredentialVault.DataStorage;
+global using Nullref.CredentialVault.Infrastructure;
+global using DbEntity = Nullref.CredentialVault.DataStorage.Entity;

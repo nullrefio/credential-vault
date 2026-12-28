@@ -1,0 +1,19 @@
+{
+  "host": "credentialvault.example",
+  "port": 5694,
+  "publicUrl": "",
+  "viewport": {
+    "width": 1440,
+    "height": 810,
+    "deviceScaleFactor": 1.3333333
+  },
+  "fps": 30,
+  "tailHoldSeconds": 3,
+  "guards": {
+    "forbiddenText": [
+      "test-password-1",
+      "localhost",
+      "127.0.0.1"
+    ]
+  }
+}

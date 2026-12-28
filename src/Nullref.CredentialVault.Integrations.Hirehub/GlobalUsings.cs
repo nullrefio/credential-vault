@@ -1,0 +1,16 @@
+global using System.Collections.ObjectModel;
+global using System.Reflection;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.Extensions.Configuration;
+global using Microsoft.Extensions.DependencyInjection;
+global using Microsoft.Extensions.Logging;
+global using Nullref.Common.DependencyInjection;
+global using Nullref.Common.Logging;
+global using Nullref.Common.ModelBases;
+global using Nullref.HireHub.IntegrationApi.ApiClient;
+global using Nullref.CredentialVault.DataStorage;
+global using Nullref.CredentialVault.Domain.Types;
+global using Nullref.CredentialVault.Infrastructure;
+global using DbEntity = Nullref.CredentialVault.DataStorage.Entity;
+global using Nullref.CredentialVault.Integrations.Hirehub.Models;
+global using Nullref.CredentialVault.Integrations.Hirehub.Utilities;

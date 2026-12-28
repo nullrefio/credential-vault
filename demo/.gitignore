@@ -1,0 +1,10 @@
+node_modules/
+out/
+capture/out/
+capture/.site/
+capture/run.log
+public/clips/
+public/audio/
+remotion/props.json
+audio/_FALLBACK_CHIRP3.txt
+_stage/

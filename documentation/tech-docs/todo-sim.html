@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Credential Vault: TODO(sim) register</title><style>
+:root{--bg:#f7f8fa;--fg:#1b2430;--muted:#5a6676;--card:#fff;--line:#d9dee6;--accent:#0b5cad;--good:#1d7a46;--warn:#9a6200;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#10151c;--fg:#e6ebf2;--muted:#9aa6b6;--card:#171e28;--line:#2a3442;--accent:#6aa9ff;--good:#5bd08a;--warn:#e9b44c;--bad:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:56rem;margin:0 auto;padding:2rem 1rem 4rem}
+h1{font-size:2rem;margin:.2rem 0}h2{margin:2.5rem 0 .5rem;border-top:1px solid var(--line);padding-top:1.5rem}h3{margin:1.5rem 0 .25rem}
+p,li{max-width:46rem}.muted{color:var(--muted)}a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.25rem;margin:1rem 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem}
+.pill{display:inline-block;padding:.1rem .6rem;border-radius:999px;border:1px solid currentColor;font-size:.85rem;margin-right:.3rem}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+code{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 .3rem;font-size:.9em}
+nav a{margin-right:1rem}.banner{border-left:4px solid var(--warn);padding:.5rem 1rem;background:var(--card)}
+</style></head><body><main>
+<nav><a href="index.html">Overview</a><a href="architecture.html">Architecture</a><a href="api.html">API</a><a href="operations.html">Operations</a><a href="todo-sim.html">TODO(sim) register</a></nav>
+<h1>TODO(sim) register</h1>
+<p>Every outside service has an interface, a real adapter that takes no calls until it is configured, and a simulated adapter used for the invented demonstration clinicians only.
+This is what each real adapter still needs. Each row is also a <code>// TODO(sim): ...</code> comment at the spot in the code, and the engineers' reference for what to switch on.</p>
+<table><thead><tr><th>Where</th><th>What the real version needs</th></tr></thead><tbody>
+<tr><td><code>Integrations.Messaging/SmtpEmailSender</code></td><td>SMTP credentials, verified sending domain (SPF, DKIM, DMARC) for credentialvault.cc</td></tr>
+<tr><td><code>Integrations.Messaging/TwilioSmsSender</code></td><td>Twilio account, number, A2P 10DLC brand and campaign registration</td></tr>
+<tr><td><code>RunMessageDeliverySweep</code></td><td>Provider delivery/bounce webhooks instead of the simulated advance; inbound STOP handling</td></tr>
+<tr><td><code>Integrations.Licensing/NursysGateway</code></td><td>NCSBN e-Notify institution enrollment and API access (eligibility unverified)</td></tr>
+<tr><td><code>Integrations.Screening/CheckrScreeningVendor</code></td><td>Vendor account, API key, packages, webhooks, FCRA flow via vendor invitation</td></tr>
+<tr><td><code>Integrations.DocumentReading/DocuparseDocumentExtractor</code></td><td>Docuparse integration and field rules per document type</td></tr>
+<tr><td><code>Integrations.Hirehub</code> standing push</td><td>HireHub to accept and build <code>POST /candidates/standing:batch</code></td></tr>
+<tr><td>the job board badge</td><td>Change in <code>the job board's own repository</code> to show the badge</td></tr>
+<tr><td><code>Integrations.Vms/GenericVmsConnector</code></td><td>A chosen VMS and its API access per facility</td></tr>
+</tbody></table>
+<p>How the guard works: each service has one <code>Simulation:*</code> flag (<a href="operations.html">Operations</a>). A simulated adapter answers only for a clinician marked <code>IsDemo</code>,
+and the API refuses to start with any flag on unless <code>Deploy:DemoMode</code> is true. A real adapter that is not configured answers "not configured", never an error, and never a made-up success.</p>
+<p class="muted" style="margin-top:3rem">Credential Vault is a proof of concept. It holds demonstration data only.</p>
+</main></body></html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Credential Vault: API</title><style>
+:root{--bg:#f7f8fa;--fg:#1b2430;--muted:#5a6676;--card:#fff;--line:#d9dee6;--accent:#0b5cad;--good:#1d7a46;--warn:#9a6200;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#10151c;--fg:#e6ebf2;--muted:#9aa6b6;--card:#171e28;--line:#2a3442;--accent:#6aa9ff;--good:#5bd08a;--warn:#e9b44c;--bad:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:56rem;margin:0 auto;padding:2rem 1rem 4rem}
+h1{font-size:2rem;margin:.2rem 0}h2{margin:2.5rem 0 .5rem;border-top:1px solid var(--line);padding-top:1.5rem}h3{margin:1.5rem 0 .25rem}
+p,li{max-width:46rem}.muted{color:var(--muted)}a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.25rem;margin:1rem 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem}
+.pill{display:inline-block;padding:.1rem .6rem;border-radius:999px;border:1px solid currentColor;font-size:.85rem;margin-right:.3rem}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+code{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 .3rem;font-size:.9em}
+nav a{margin-right:1rem}.banner{border-left:4px solid var(--warn);padding:.5rem 1rem;background:var(--card)}
+</style></head><body><main>
+<nav><a href="index.html">Overview</a><a href="architecture.html">Architecture</a><a href="api.html">API</a><a href="operations.html">Operations</a><a href="todo-sim.html">TODO(sim) register</a></nav>
+<h1>API</h1>
+<p>Base path <code>/api/v1</code>. JSON, enums as names, dates as <code>YYYY-MM-DD</code> / <code>YYYY-MM-DDTHH:mm:ss</code>. Lists page with <code>PageNumber</code>, <code>PageSize</code>, <code>Order</code> (<code>field,direction</code>) and <code>Search</code>; list-valued filters repeat the key.</p>
+<h2>Anonymous routes (all rate limited)</h2>
+<p><code>POST auth/login</code>, <code>POST auth/password/forgot</code>, <code>POST auth/password/reset</code>, <code>GET reference/form/{token}</code>, <code>POST reference/form</code>, <code>GET packet/{token}</code>, <code>GET packet/{token}/pdf</code>, <code>GET packet/{token}/document/{id}</code>, and the partner <code>standing</code> routes (key required).</p>
+<h2>Authenticated routes</h2>
+<table><thead><tr><th>Resource</th><th>Routes</th><th>Who</th></tr></thead><tbody>
+<tr><td>auth</td><td><code>GET me</code>, <code>PUT password</code></td><td>Anyone signed in</td></tr>
+<tr><td>brand</td><td><code>GET</code></td><td>Staff</td></tr>
+<tr><td>clinician</td><td><code>GET</code>, <code>GET me</code>, <code>GET/DELETE {id}</code>, <code>POST</code>, <code>PUT</code></td><td>Staff by permission; <code>me</code> for a clinician</td></tr>
+<tr><td>credential</td><td><code>GET</code>, <code>GET/DELETE {id}</code>, <code>POST</code>, <code>PUT</code></td><td>Staff, or a clinician for their own</td></tr>
+<tr><td>credential-document</td><td><code>GET clinician/{id}</code>, <code>GET {id}/content</code>, <code>POST</code> (multipart), <code>DELETE {id}</code></td><td>Staff, or a clinician for their own</td></tr>
+<tr><td>verification</td><td><code>GET queue</code>, <code>GET credential/{id}/history</code>, <code>POST</code>, <code>POST credential/{id}/automatic</code></td><td>Queue and writes staff; history also the owner</td></tr>
+<tr><td>exclusion-check</td><td><code>GET clinician/{id}</code>, <code>POST clinician/{id}/run</code>, <code>POST manual</code></td><td>Reads staff or owner; writes staff</td></tr>
+<tr><td>alert</td><td><code>GET</code>, <code>PUT {id}/acknowledge</code></td><td>Staff</td></tr>
+<tr><td>reference</td><td><code>GET clinician/{id}</code>, <code>POST</code>, <code>PUT {id}/verify</code></td><td>Staff; clinician reads and requests their own</td></tr>
+<tr><td>packet</td><td><code>GET clinician/{id}</code>, <code>GET {id}/access</code>, <code>GET {id}/pdf</code>, <code>POST</code>, <code>PUT {id}/revoke</code></td><td>Staff</td></tr>
+<tr><td>facility, requirement-set</td><td><code>GET</code>, <code>GET {id}</code>, <code>POST</code>, <code>PUT</code></td><td>Staff by <code>FacilityView</code>/<code>FacilityEdit</code></td></tr>
+<tr><td>assignment</td><td><code>GET</code>, <code>GET {id}</code>, <code>POST</code>, <code>PUT</code>, <code>POST {id}/request-missing</code>, <code>POST {id}/packet</code></td><td>Staff by <code>AssignmentView</code>/<code>AssignmentEdit</code>; rates need <code>AssignmentRates</code></td></tr>
+<tr><td>vms</td><td><code>GET assignment/{id}/submission</code>, <code>POST assignment/{id}/submission</code></td><td>Staff by <code>AssignmentView</code>/<code>AssignmentEdit</code></td></tr>
+<tr><td>insight, report, report-export</td><td><code>GET insight/summary|at-risk|trend</code>, <code>GET report/compliance|expirations|exclusion-screening|verification-activity|packet-access</code>, <code>GET report-export</code></td><td><code>InsightsView</code>, <code>ReportExport</code></td></tr>
+<tr><td>clinician file</td><td><code>GET clinician/{id}/file</code>, <code>GET clinician/{id}/file.pdf</code> (as of a date)</td><td>Staff by <code>ReportExport</code></td></tr>
+<tr><td>message, message-template</td><td><code>GET</code>, <code>POST</code>, <code>GET counts</code>, <code>GET {id}</code>, <code>GET/PUT/POST preview</code> on templates; <code>GET/PUT clinician/{id}/contact-preference</code></td><td><code>MessageView</code>, <code>MessageSend</code>, <code>TemplateEdit</code></td></tr>
+<tr><td>screening-order, health-item-type</td><td><code>GET</code>, <code>POST</code>, <code>PUT {id}/cancel</code>; <code>GET</code>, <code>PUT</code></td><td><code>ScreeningOrder</code>; results need <code>HealthRecordView</code></td></tr>
+<tr><td>signature</td><td><code>GET fcra-disclosure</code>, <code>POST fcra-disclosure</code>, <code>GET {id}</code></td><td>Staff, or the clinician for their own</td></tr>
+<tr><td>checklist, attestation</td><td><code>GET</code>, <code>POST</code>, <code>GET {id}</code>, <code>PUT {id}/answers</code>, <code>POST {id}/submission</code>, <code>POST {id}/review</code>, <code>GET {id}/pdf</code>; templates; <code>POST signature</code>, <code>POST request</code></td><td><code>ChecklistView</code>, <code>ChecklistAssign</code>, <code>ChecklistReview</code>; the clinician for their own</td></tr>
+<tr><td>credential-document extraction</td><td><code>GET {id}/extraction</code>, <code>POST {id}/extraction/acceptance</code>, <code>PUT {id}/extraction/dismissal</code></td><td>Owner or staff</td></tr>
+<tr><td>compact-jurisdiction</td><td><code>GET</code></td><td>Staff</td></tr>
+<tr><td>integration, partner-key</td><td><code>GET</code>, <code>GET clinician/{id}</code>, <code>POST hirehub/push</code>; <code>GET</code>, <code>POST</code>, <code>PUT {id}/revocation</code></td><td><code>IntegrationView</code>, <code>IntegrationManage</code> (Admin)</td></tr>
+<tr><td>standing (partner)</td><td><code>GET standing/npi/{npi}</code>, <code>GET standing/npi/{npi}/badge.svg</code></td><td>An <code>X-Api-Key</code>: a configured key or an issued partner key; rate limited. The badge exists only for Verified or Expiring</td></tr>
+</tbody></table>
+<h2>Errors</h2>
+<p>400 validation (with per-field errors), 401 unauthenticated, 403 not allowed, 404 not found, 409 conflict, 422 rule violation, 423 locked account, 429 rate limited.</p>
+<p class="muted">Route names were read from the controllers. The OpenAPI file (<code>Website/openapi.json</code>) is regenerated by <code>WebsiteApi.Tests</code>, which also regenerates the .NET client <code>WebsiteApi.ApiClient</code> (<code>CredentialVaultClient</code>) in Debug.</p>
+
+<p class="muted" style="margin-top:3rem">Credential Vault is a proof of concept. It holds demonstration data only.</p>
+</main></body></html>

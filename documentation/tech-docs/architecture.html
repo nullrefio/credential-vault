@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Credential Vault: architecture</title><style>
+:root{--bg:#f7f8fa;--fg:#1b2430;--muted:#5a6676;--card:#fff;--line:#d9dee6;--accent:#0b5cad;--good:#1d7a46;--warn:#9a6200;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#10151c;--fg:#e6ebf2;--muted:#9aa6b6;--card:#171e28;--line:#2a3442;--accent:#6aa9ff;--good:#5bd08a;--warn:#e9b44c;--bad:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:56rem;margin:0 auto;padding:2rem 1rem 4rem}
+h1{font-size:2rem;margin:.2rem 0}h2{margin:2.5rem 0 .5rem;border-top:1px solid var(--line);padding-top:1.5rem}h3{margin:1.5rem 0 .25rem}
+p,li{max-width:46rem}.muted{color:var(--muted)}a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.25rem;margin:1rem 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem}
+.pill{display:inline-block;padding:.1rem .6rem;border-radius:999px;border:1px solid currentColor;font-size:.85rem;margin-right:.3rem}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+code{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 .3rem;font-size:.9em}
+nav a{margin-right:1rem}.banner{border-left:4px solid var(--warn);padding:.5rem 1rem;background:var(--card)}
+</style></head><body><main>
+<nav><a href="index.html">Overview</a><a href="architecture.html">Architecture</a><a href="api.html">API</a><a href="operations.html">Operations</a><a href="todo-sim.html">TODO(sim) register</a></nav>
+<h1>Architecture</h1>
+<h2>Projects</h2>
+<table><thead><tr><th>Project</th><th>Role</th></tr></thead><tbody>
+<tr><td><code>Domain.Types</code></td><td>Enums (credential type and status, verification source, permissions, ...).</td></tr>
+<tr><td><code>Infrastructure</code></td><td>Settings, JWT, password hashing, secure tokens, NPI check digit, document store interface.</td></tr>
+<tr><td><code>DataStorage</code> / <code>.Migrations</code></td><td>EF Core entities and context (PostgreSQL) and the migration runner. Migrations are additive, one per part; C# data migrations in <code>Manual/</code> seed lookups and backfill history.</td></tr>
+<tr><td><code>DataStorage.Services.Core</code></td><td>Feature services (Auth, Brand, Clinician, Credential, CredentialDocument, Verification, ExclusionCheck, Alert, Reference, Packet, Message, Facility, RequirementSet, Assignment, Insight, Report, Export, Screening, HealthItem, Signature, Checklist, Attestation, Extraction, Integration, PartnerKey, Vms, Standing), the permission map, and the monitoring sweeps.</td></tr>
+<tr><td><code>Integrations.NpiData</code></td><td>Gateway to NpiData: identity, state-board licenses, exclusion lists, change feed.</td></tr>
+<tr><td><code>Integrations.Hirehub</code></td><td>Candidate push, the credential roll-up and the standing push (<code>IHirehubStandingClient</code>).</td></tr>
+<tr><td><code>Integrations.Licensing</code></td><td><code>ILicenseVerifier</code> implementations, including <code>NursysLicenseVerifier</code> and the Nursys gateway.</td></tr>
+<tr><td><code>Integrations.Messaging</code></td><td>Email and text senders behind <code>IEmailSender</code> and <code>ISmsSender</code>.</td></tr>
+<tr><td><code>Integrations.Screening</code></td><td>Background check and drug screen vendor (<code>IScreeningVendor</code>).</td></tr>
+<tr><td><code>Integrations.DocumentReading</code></td><td>Reads fields from an uploaded document (<code>IDocumentExtractor</code>). It never verifies.</td></tr>
+<tr><td><code>Integrations.Vms</code></td><td>Submits a ready packet to a facility's vendor management system (<code>IVmsConnector</code>).</td></tr>
+<tr><td><code>WebsiteApi</code></td><td>REST API (port 6250). Thin controllers over MediatR.</td></tr>
+<tr><td><code>Website</code></td><td>React 18 site (port 5694).</td></tr>
+<tr><td><code>MockData</code> / <code>.TestHarness</code></td><td>The seeded demonstration dataset and its runner.</td></tr>
+<tr><td><code>*.Tests</code>, <code>WebsiteApi.ValidatorTests</code></td><td>Unit, integration and convention tests.</td></tr>
+</tbody></table>
+<h2>Rules that shape the code</h2>
+<ul>
+<li><b>Single tenant.</b> A <code>Brand</code> tags which brand a clinician came through; it does not partition data.</li>
+<li><b>Two kinds of caller.</b> The token carries only <code>staff</code> or <code>clinician</code>. A staff seat's role is read from the database on every call, so a demotion takes effect at once. Permissions come from a code-based role map.</li>
+<li><b>A clinician reaches only their own record.</b> The service decides, not the route.</li>
+<li><b>Status is computed, not typed.</b> <code>CredentialStatusRules</code> derives status from the latest verification and the expiry date; the monitoring sweeps re-run it.</li>
+<li><b>Verified needs evidence.</b> A manual Verified result must cite an uploaded document.</li>
+<li><b>Tokens never appear in logs.</b> Packet and referee links carry a token in the path, so request logging records the endpoint name, not the path. Tokens are stored hashed.</li>
+<li><b>No silent failure.</b> An unreachable source produces "manual review needed", never a pass.</li>
+</ul>
+<h2>The simulation seam</h2>
+<p>Seven outside services (email, text, Nursys, screening, document reading, HireHub standing, vendor management systems) share one shape: an interface; a <b>real adapter</b> (<code>[NoLifetime]</code>, never throws, answers "not configured" until set up, carries a <code>// TODO(sim)</code> note); a <b>simulated adapter</b> (<code>[NoLifetime]</code>) that gives believable answers; and one <b>dispatcher</b> (<code>[ScopedLifetime]</code>) that is what the services inject.
+The dispatcher uses the simulated adapter only when the service's <code>Simulation:*</code> flag is on <i>and</i> the clinician is a demonstration clinician (<code>IsDemo</code>); otherwise it uses the real one. The API refuses to start with a flag on while <code>Deploy:DemoMode</code> is false. The site never shows the word "simulated".</p>
+<h2>Rules added by the expansion</h2>
+<ul>
+<li><b>A secret-bearing message never stores a usable link.</b> Password resets and referee links are sent, and the stored body is blanked or masked.</li>
+<li><b>Health records are restricted.</b> Only Credentialer, Admin and the clinician see results (<code>HealthRecordView</code>); every staff view writes a <code>record_access</code> row. Other seats see "on file".</li>
+<li><b>Background checks keep the outcome and dates only.</b> Ordering needs the clinician's signed FCRA disclosure first. A Consider or Adverse outcome raises a <code>ScreeningAdverse</code> alert; nothing is rejected automatically.</li>
+<li><b>Extraction never verifies.</b> A document reading fills in an editable form; confirming it files an Unverified credential.</li>
+<li><b>Documents are encrypted at rest</b> (AES-GCM, a key per file wrapped by <code>Documents:EncryptionKey</code>).</li>
+<li><b>Readiness has one rule.</b> <code>AssignmentRules</code> turns a requirement set and a clinician's credentials into gaps and Ready, At risk or Not ready; the service that applies it is the only place readiness changes.</li>
+</ul>
+<h2>Website</h2>
+<p>One typed API module, one query-key factory, one auth source, lazy routes, design tokens with a dark theme, a status badge used everywhere,
+and explicit loading, error and empty states. The site signs out only on 401 and 423; a 403 means the seat lacks a permission. Wire types are hand-written for now (<code>src/lib/types.ts</code>) and are to be generated from the committed OpenAPI file once the .NET tests have produced it.</p>
+
+<p class="muted" style="margin-top:3rem">Credential Vault is a proof of concept. It holds demonstration data only.</p>
+</main></body></html>

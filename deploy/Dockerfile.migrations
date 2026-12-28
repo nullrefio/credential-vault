@@ -1,0 +1,5 @@
+# One-off job: applies pending database migrations and exits.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY . .
+ENTRYPOINT ["dotnet", "Nullref.CredentialVault.DataStorage.Migrations.dll"]

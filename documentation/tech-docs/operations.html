@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Credential Vault: operations</title><style>
+:root{--bg:#f7f8fa;--fg:#1b2430;--muted:#5a6676;--card:#fff;--line:#d9dee6;--accent:#0b5cad;--good:#1d7a46;--warn:#9a6200;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#10151c;--fg:#e6ebf2;--muted:#9aa6b6;--card:#171e28;--line:#2a3442;--accent:#6aa9ff;--good:#5bd08a;--warn:#e9b44c;--bad:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:56rem;margin:0 auto;padding:2rem 1rem 4rem}
+h1{font-size:2rem;margin:.2rem 0}h2{margin:2.5rem 0 .5rem;border-top:1px solid var(--line);padding-top:1.5rem}h3{margin:1.5rem 0 .25rem}
+p,li{max-width:46rem}.muted{color:var(--muted)}a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.25rem;margin:1rem 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem}
+.pill{display:inline-block;padding:.1rem .6rem;border-radius:999px;border:1px solid currentColor;font-size:.85rem;margin-right:.3rem}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+code{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 .3rem;font-size:.9em}
+nav a{margin-right:1rem}.banner{border-left:4px solid var(--warn);padding:.5rem 1rem;background:var(--card)}
+</style></head><body><main>
+<nav><a href="index.html">Overview</a><a href="architecture.html">Architecture</a><a href="api.html">API</a><a href="operations.html">Operations</a><a href="todo-sim.html">TODO(sim) register</a></nav>
+<h1>Operations</h1>
+<h2>Run it locally (on a machine with the .NET 10 SDK and Node)</h2>
+<ol>
+<li>Create a PostgreSQL database and set <code>ConnectionStrings:Default</code> and <code>Jwt:SigningKey</code> (user secrets or environment; never commit them).</li>
+<li>Create and apply the first migration: <code>dotnet ef migrations add InitialCreate</code> in the migrations project, then run the migration runner.</li>
+<li>Seed the demonstration data with <code>MockData.TestHarness</code>. Demo logins: <code>admin@</code>, <code>credentialer@</code>, <code>recruiter@</code>, <code>viewer@test.com</code>, and <code>clinician1@test.com</code> to <code>clinician200@test.com</code>; password <code>test-password-1</code>.</li>
+<li>Start <code>WebsiteApi</code> (6250), then in <code>Website</code>: <code>npm install</code>, <code>npm run dev</code> (5694).</li>
+</ol>
+<h2>Settings that switch things on</h2>
+<table><thead><tr><th>Setting</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>Deploy:DemoMode</code></td><td>True for the demonstration site. The API refuses to start with any <code>Simulation:*</code> flag on while it is false.</td></tr>
+<tr><td><code>Simulation:Email</code>, <code>Sms</code>, <code>Nursys</code>, <code>Screening</code>, <code>DocumentReading</code>, <code>Hirehub</code>, <code>Vms</code></td><td>One flag per outside service. On: invented demonstration clinicians get simulated answers. Real clinicians never do.</td></tr>
+<tr><td><code>Messaging:Smtp:*</code>, <code>Messaging:Twilio:*</code></td><td>Real email and text. Empty means "not configured". Text also needs a registered campaign (A2P 10DLC).</td></tr>
+<tr><td><code>Nursys:*</code>, <code>Screening:*</code>, <code>DocumentReading:*</code></td><td>Base URL and key of each real service. See the <a href="todo-sim.html">TODO(sim) register</a> for what each needs.</td></tr>
+<tr><td><code>Hirehub:*</code>, <code>Integrations:HirehubPushEnabled</code></td><td>The HireHub candidate API and the scheduled standing push.</td></tr>
+<tr><td><code>PartnerApi:Keys</code></td><td>Configured partner keys. Admins can also issue keys on the Integrations page; those are stored hashed.</td></tr>
+<tr><td><code>Documents:EncryptionKey</code></td><td>Key that wraps each stored file's own key. Set it before documents are uploaded.</td></tr>
+<tr><td><code>Monitoring:*</code></td><td>The background worker and the interval of each sweep: expiry, change feed, Nursys, message delivery, metric snapshots, screening, integration push, VMS.</td></tr>
+</tbody></table>
+<h2>Test</h2>
+<table><thead><tr><th>What</th><th>Command</th><th>State</th></tr></thead><tbody>
+<tr><td>.NET unit, integration and convention tests</td><td><code>dotnet test</code></td><td>Pass (see each project's <code>AGENTS.md</code>); the in-memory provider does not prove Npgsql behaviour</td></tr>
+<tr><td>Website checks</td><td><code>npm run verify</code></td><td>Typecheck, lint, unit tests and build pass</td></tr>
+<tr><td>Mocked end to end</td><td><code>npx playwright test --project=mocked</code></td><td>The whole site against a mocked API, with accessibility checks in light and dark</td></tr>
+<tr><td>End to end</td><td><code>npm run test:e2e</code></td><td>Written and type-checked; needs the live API and seeded data</td></tr>
+</tbody></table>
+<p>The first Debug run of <code>ApiSpecTest</code> writes <code>openapi.json</code>; then <code>npm run generate:api</code> and replace the hand-written wire types.</p>
+<h2>Deploy</h2>
+<p>Deployment scripts and server details are kept outside the repository.</p>
+<h2>Still to do</h2>
+<ul>
+<li>Compile everything and fix what the compiler finds; add the <code>InitialCreate</code> migration.</li>
+<li>HireHub: the candidate API takes only name, email and phone, so credential standing cannot reach it yet. A proposal for a candidate credential-standing attribute is in <code>docs/hirehub-credential-standing-proposal.md</code>, awaiting the HireHub owner. See <code>Integrations.Hirehub/AGENTS.md</code>.</li>
+<li>Generate and commit the ApiClient (the job board badge endpoint, <code>GET standing/npi/{npi}</code> with an <code>X-Api-Key</code>, exists; set <code>PARTNER_JOBBOARD_KEY</code> to switch it on).</li>
+<li>Sources that are manual today (NPDB, FSMB, ABMS, DEA) each need an automated integration. The outside services that run on demonstration answers are listed in the <a href="todo-sim.html">TODO(sim) register</a>.</li>
+<li>No seeded evidence documents. Staff seats can be added, edited and deactivated, but not deleted, and changes are not audited.</li>
+<li>Screenshots for the feature tour, once the system runs.</li>
+</ul>
+
+<p class="muted" style="margin-top:3rem">Credential Vault is a proof of concept. It holds demonstration data only.</p>
+</main></body></html>

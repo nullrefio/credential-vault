@@ -1,0 +1,7 @@
+# Runtime-only image. The deploy script publishes the app first (the Nullref.* NuGet feed is only needed there),
+# so this just copies the result in.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY . .
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "Nullref.CredentialVault.WebsiteApi.dll"]

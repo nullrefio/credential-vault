@@ -1,0 +1,229 @@
+{
+ "voice": "Kore",
+ "stylePrompt": "Read for a professional business video.",
+ "model": "gemini-3.1-flash-tts-preview",
+ "project": "cosmic-dialect-512206-p1",
+ "aliases": {
+  "NPI": "N P I",
+  "PDFs": "P D Fs"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "section": "",
+   "secs": 6,
+   "line": "A placement is only as good as the paperwork behind it. Credential Vault keeps that paperwork current.",
+   "caption": "Cleared to work. Every day."
+  },
+  {
+   "id": "s2",
+   "section": "The problem",
+   "secs": 11,
+   "line": "Licenses expire quietly, and a folder of PDFs can't tell you what changed. Credential Vault gives each clinician one live record instead.",
+   "caption": "One live record, not a folder of PDFs"
+  },
+  {
+   "id": "s3",
+   "section": "How it works",
+   "secs": 11,
+   "line": "The model is four steps: collect, verify, watch and share.",
+   "caption": "Collect. Verify. Watch. Share."
+  },
+  {
+   "id": "s4",
+   "section": "Sign in",
+   "secs": 12,
+   "line": "Staff sign in with a seat that fits the job: admin, credentialer, recruiter or viewer. Clinicians get their own view.",
+   "caption": "Five roles, one sign-in"
+  },
+  {
+   "id": "s5",
+   "section": "Staff",
+   "secs": 11,
+   "line": "The dashboard shows what needs a person today: what is expiring, what is waiting for a check, open alerts and exclusion hits.",
+   "caption": "The day at a glance"
+  },
+  {
+   "id": "s5b",
+   "section": "Owners",
+   "secs": 11,
+   "line": "Owners see what matters: who is ready to work, how fast people clear, and what is at risk before it costs a shift.",
+   "caption": "What is at risk, before it costs a shift"
+  },
+  {
+   "id": "s6",
+   "section": "Staff",
+   "secs": 8,
+   "line": "Every clinician has one record. Search by name, NPI or email, and open it.",
+   "caption": "Find any clinician"
+  },
+  {
+   "id": "s6b",
+   "section": "Assignments",
+   "secs": 12,
+   "line": "An assignment shows the facility's checklist with the gaps marked. One click asks the clinician for the missing items, by email and text.",
+   "caption": "Gaps found. Request sent."
+  },
+  {
+   "id": "s7",
+   "section": "Staff",
+   "secs": 14,
+   "line": "The record holds every credential with its issuer, number and expiry. Each status is a word and a symbol, never color alone.",
+   "caption": "Every credential, every status"
+  },
+  {
+   "id": "s8",
+   "section": "Verify",
+   "secs": 18,
+   "line": "Where a public source exists, the check is automatic. Where it doesn't, a credentialer looks it up, attaches the evidence and records the result. Nothing is marked verified without it.",
+   "caption": "Verified means checked, with evidence"
+  },
+  {
+   "id": "s9",
+   "section": "Verify",
+   "secs": 12,
+   "line": "Exclusion lists are checked too. A clinician with no NPI can't be matched automatically, so a person checks, and a name-only match is never confirmed on its own.",
+   "caption": "Exclusion lists, no guessing"
+  },
+  {
+   "id": "s9b",
+   "section": "Health",
+   "secs": 14,
+   "line": "Health records sit beside licenses. Order a background check or a drug screen from the record, once the signed authorization is on file, and follow it to a result.",
+   "caption": "Health and screening, in the record"
+  },
+  {
+   "id": "s10",
+   "section": "Watch",
+   "secs": 12,
+   "line": "Nightly checks raise alerts at 90, 60, 30 and 7 days before expiry, and for exclusion hits. Acknowledge one and it leaves the list.",
+   "caption": "Alerts before anything lapses"
+  },
+  {
+   "id": "s10b",
+   "section": "Messages",
+   "secs": 10,
+   "line": "Messages to clinicians are logged with their delivery status, so you can see that a request was delivered.",
+   "caption": "Sent, and logged"
+  },
+  {
+   "id": "s11",
+   "section": "Watch",
+   "secs": 9,
+   "line": "References are requested by email. The referee answers on a private page, and staff mark the reference verified.",
+   "caption": "References on the record"
+  },
+  {
+   "id": "s12",
+   "section": "Share",
+   "secs": 18,
+   "line": "To share, pick the verified credentials, name the recipient and create the link. It is shown once, and it expires.",
+   "caption": "Build a packet"
+  },
+  {
+   "id": "s12b",
+   "section": "Clinician",
+   "secs": 10,
+   "line": "Clinicians sign disclosures and checklists on their own, with a typed name and a time stamp.",
+   "caption": "Signed by the clinician"
+  },
+  {
+   "id": "s13",
+   "section": "Share",
+   "secs": 13,
+   "line": "The hospital opens the link with no account and sees live status for only what was shared, not a folder of copies.",
+   "caption": "What the hospital sees"
+  },
+  {
+   "id": "s14",
+   "section": "Share",
+   "secs": 17,
+   "line": "Every view is logged, and the link can be revoked at any moment. After that, the link simply stops working.",
+   "caption": "Every view logged. Revoke anytime."
+  },
+  {
+   "id": "s14b",
+   "section": "Audit",
+   "secs": 10,
+   "line": "For an audit, open any clinician's file as of a date and download it as a PDF. It is built for Joint Commission and facility audits.",
+   "caption": "Audit-ready, as of any date"
+  },
+  {
+   "id": "s14c",
+   "section": "Audit",
+   "secs": 11,
+   "line": "Five reports cover compliance, expirations, exclusion screening, verification activity and packet access. Pick the dates, then download a CSV or a PDF.",
+   "caption": "Reports for the audit file"
+  },
+  {
+   "id": "s15",
+   "section": "Clinicians",
+   "secs": 11,
+   "line": "Clinicians sign in to see what is missing or expiring, and upload the renewed document themselves.",
+   "caption": "Clinicians keep their own record current"
+  },
+  {
+   "id": "s15b",
+   "section": "Value",
+   "secs": 10,
+   "line": "The calculator turns your own numbers into an estimate of what faster clearance is worth. It is an estimate, not a promise.",
+   "caption": "An estimate from your numbers"
+  },
+  {
+   "id": "s16b",
+   "section": "Admin",
+   "secs": 11,
+   "line": "Admins see every connection in one place, push a clinician's standing, and issue partner keys that are shown once and can be revoked.",
+   "caption": "Connections and partner keys"
+  },
+  {
+   "id": "s16",
+   "section": "Admin",
+   "secs": 9,
+   "line": "Admins add staff seats, set a role, and send a one-time setup link.",
+   "caption": "Staff seats and roles"
+  },
+  {
+   "id": "s17",
+   "section": "",
+   "secs": 6,
+   "line": "Credential Vault: checked, watched and shared. A proof of concept, on invented data.",
+   "caption": "Proof of concept. Invented data."
+  }
+ ],
+ "cuts": {
+  "Walkthrough": {
+   "w": 1920,
+   "h": 1080,
+   "key": "line",
+   "scenes": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s5b",
+    "s6",
+    "s6b",
+    "s7",
+    "s8",
+    "s9",
+    "s9b",
+    "s10",
+    "s10b",
+    "s11",
+    "s12",
+    "s12b",
+    "s13",
+    "s14",
+    "s14b",
+    "s14c",
+    "s15",
+    "s15b",
+    "s16b",
+    "s16",
+    "s17"
+   ]
+  }
+ }
+}

@@ -1,0 +1,7 @@
+global using Microsoft.Extensions.Logging;
+global using Nullref.Common.DependencyInjection;
+global using Nullref.Common.Logging;
+global using Nullref.CredentialVault.Domain.Types;
+global using Nullref.CredentialVault.Infrastructure;
+global using Nullref.CredentialVault.Integrations.Vms.Models;
+global using Nullref.Common.ModelBases;

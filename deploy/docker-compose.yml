@@ -1,0 +1,87 @@
+# A self-contained stack: PostgreSQL, a one-off migration job, the API, and Caddy serving the website.
+# Run it from the folder the deploy script builds (deploy/out), next to a .env made from .env.example.
+
+x-connection: &connection
+  ConnectionStrings__Default: Host=postgres;Port=5432;Database=credentialvault;Username=credentialvault;Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    ports:
+      # This machine only. Reach it from elsewhere through an SSH tunnel; never publish it to the internet.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_DB: credentialvault
+      POSTGRES_USER: credentialvault
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U credentialvault"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build:
+      context: ./migrations
+      dockerfile: ../Dockerfile.migrations
+    environment:
+      <<: *connection
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build:
+      context: ./api
+      dockerfile: ../Dockerfile.api
+    restart: unless-stopped
+    environment:
+      <<: *connection
+      ASPNETCORE_URLS: http://+:8080
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY}
+      DocumentStore__RootPath: /data/documents
+      Messaging__PublicUrl: ${PUBLIC_URL:?set PUBLIC_URL}
+      # Demo mode and the simulated outside services go together: the API refuses to start with a simulation on
+      # unless demo mode is on too.
+      Deploy__DemoMode: ${DEMO_MODE:-false}
+      Simulation__Email: ${DEMO_MODE:-false}
+      Simulation__Sms: ${DEMO_MODE:-false}
+      Simulation__Nursys: ${DEMO_MODE:-false}
+      Simulation__Screening: ${DEMO_MODE:-false}
+      Simulation__DocumentReading: ${DEMO_MODE:-false}
+      Simulation__Hirehub: ${DEMO_MODE:-false}
+      Simulation__Vms: ${DEMO_MODE:-false}
+      NpiData__BaseUrl: ${NPIDATA_BASE_URL:-}
+      Monitoring__Enabled: ${MONITORING_ENABLED:-true}
+      Hirehub__Enabled: ${HIREHUB_ENABLED:-false}
+      Hirehub__ApiToken: ${HIREHUB_API_TOKEN:-}
+      PartnerApi__Keys__0__Name: jobboard
+      PartnerApi__Keys__0__Key: ${PARTNER_JOBBOARD_KEY:-}
+    volumes:
+      - documents:/data/documents
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./dist:/srv:ro
+      - caddy_data:/data
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  documents:
+  caddy_data:
